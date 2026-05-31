@@ -1,0 +1,51 @@
+name: Build Windows installer
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Python dependencies
+        working-directory: backend
+        run: |
+          python -m venv .venv
+          .venv\Scripts\pip install --upgrade pip
+          .venv\Scripts\pip install -r requirements.txt pyinstaller
+
+      - name: Build backend (PyInstaller)
+        working-directory: backend
+        run: .venv\Scripts\pyinstaller ai-lab-backend.spec --noconfirm --clean
+
+      - name: Install Node dependencies
+        run: npm ci
+
+      - name: Build frontend and Electron
+        run: |
+          npm run build -w frontend
+          npm run build -w electron
+
+      - name: Package Windows installer
+        working-directory: electron
+        run: npx electron-builder --win --x64 --config electron-builder.yml
+
+      - name: Upload installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: AI-Laboratory-Assistant-Windows
+          path: release/*.exe
+          if-no-files-found: error

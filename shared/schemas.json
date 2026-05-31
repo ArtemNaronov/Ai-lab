@@ -1,0 +1,24 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "SpellcheckResponse": {
+      "type": "object",
+      "required": ["corrected_text", "mistakes"],
+      "properties": {
+        "corrected_text": { "type": "string" },
+        "mistakes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["original", "corrected", "type"],
+            "properties": {
+              "original": { "type": "string" },
+              "corrected": { "type": "string" },
+              "type": { "type": "string" }
+            }
+          }
+        }
+      }
+    }
+  }
+}
